@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Writing Lesson 1 - IELTS Practice & Feedback</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'dark-green': '#1b5e20',
+                        'light-green': '#4caf50',
+                        'bg-pale': '#f1f8e9'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #4caf50; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #1b5e20; }
+        
+        /* Banner Animation */
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .banner-enter { animation: slideDown 0.4s ease-out forwards; }
+
+        /* Content Editable Styles */
+        [contenteditable="true"]:empty:before {
+            content: attr(placeholder);
+            color: #9ca3af;
+            pointer-events: none;
+            display: block; /* For Firefox */
+        }
+        [contenteditable="true"] {
+            outline: none;
+        }
+    </style>
+</head>
+<body class="bg-bg-pale text-gray-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-[#e8f5e9] border-b-2 border-light-green px-6 py-3 flex items-center shadow-sm">
+        <i class="fa-regular fa-file-lines text-light-green text-2xl mr-3"></i>
+        <h1 class="text-light-green text-2xl font-semibold">Writing Lesson 1</h1>
+    </header>
+
+    <!-- Share Banner -->
+    <div id="shareBanner" class="hidden bg-dark-green text-white px-6 py-3 flex justify-between items-center shadow-md z-50 sticky top-0">
+        <div class="flex items-center">
+            <i id="bannerIcon" class="fa-solid fa-circle-check text-light-green mr-2 text-xl"></i>
+            <span id="bannerText">Tạo link thành công! Copy link bên dưới để chia sẻ.</span>
+        </div>
+        <button onclick="copyShareLink()" class="bg-light-green hover:bg-green-600 text-white px-4 py-1.5 rounded text-sm font-medium transition flex items-center shadow">
+            <i class="fa-regular fa-copy mr-2"></i> Copy Link
+        </button>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl mx-auto w-full flex flex-col md:flex-row gap-6 p-6">
+        
+        <!-- Left Column: Instructions & Dictionary -->
+        <div class="w-full md:w-5/12 flex flex-col gap-6">
+            
+            <!-- Instructions Section -->
+            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                <h2 class="text-dark-green text-lg font-bold mb-4">
+                    Viết lại body 1 hoặc body 2 của đề bài sau, viết lại câu topic sentence cho sẵn.
+                </h2>
+                <div class="text-sm space-y-3 text-gray-700">
+                    <p><span class="font-bold italic underline">Topic:</span> <span class="italic">In some countries, people are spending long hours at the workplace. Is it a positive or negative development?</span></p>
+                    <p class="ml-4">Body 1: Topic sentence - There are certain benefits for employees to work additional hours at companies.</p>
+                    <p class="ml-4">Body 2: Topic sentence - Spending extra time at work can bring employees many disadvantages.</p>
+                    <p class="font-bold mt-4 text-gray-800">
+                        Lưu ý: Hãy thử sức tự phát triển core ideas của riêng mình nhé!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Smart Dictionary Section -->
+            <div class="bg-white p-6 rounded-lg shadow-sm border border-light-green border-t-4">
+                <div class="flex justify-between items-center mb-1">
+                    <h3 class="text-dark-green font-bold text-lg"><i class="fa-solid fa-book-open mr-2"></i>Từ Điển</h3>
+                    <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full border">Còn lại: <span id="searchCountBadge" class="font-bold text-dark-green">5</span>/5</span>
+                </div>
+                <p class="text-xs text-gray-400 italic mb-4">Hãy cố gắng sử dụng vốn từ vựng cá nhân thay vì dựa vào từ điển nhiều nhé</p>
+                
+                <div class="space-y-3">
+                    <div class="flex gap-2">
+                        <select id="dictDirection" class="border border-gray-300 rounded p-2 text-sm focus:outline-none focus:border-light-green bg-gray-50 flex-1">
+                            <option value="vn-en">Việt ➔ Anh</option>
+                            <option value="en-vn">Anh ➔ Việt</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex gap-2">
+                        <input type="text" id="dictInput" placeholder="Nhập từ hoặc cụm từ (tối đa 5 từ)..." class="border border-gray-300 rounded p-2 w-full text-sm focus:outline-none focus:border-light-green" onkeypress="if(event.key === 'Enter') searchWord()">
+                        <button id="searchBtn" onclick="searchWord()" class="bg-dark-green hover:bg-green-800 text-white px-4 py-2 rounded text-sm transition font-medium whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-magnifying-glass"></i> Tra
+                        </button>
+                    </div>
+                    
+                    <div id="dictResult" class="min-h-[50px] p-3 bg-[#e8f5e9] rounded border border-light-green text-sm hidden">
+                        <!-- Result shows here -->
+                    </div>
+
+                    <!-- Search History -->
+                    <div class="mt-4 pt-4 border-t border-gray-200">
+                        <h4 class="text-xs font-semibold text-gray-500 mb-2 uppercase">Từ đã tra:</h4>
+                        <ul id="searchHistory" class="text-sm space-y-1 text-gray-700 custom-scrollbar max-h-24 overflow-y-auto">
+                            <!-- History items -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column: Writing Area -->
+        <div class="w-full md:w-7/12 bg-white flex flex-col p-8 rounded-lg shadow-sm border border-gray-100 relative">
+            
+            <h2 class="text-dark-green text-2xl font-semibold mb-2">
+                Viết lại body 1 hoặc body 2 của đề bài sau, viết lại câu topic sentence cho sẵn. Topic: In some countries, people are spending long hours at the workplace. Is it a positive or negative development?
+            </h2>
+            
+            <div class="flex justify-between items-center mb-6 text-sm text-gray-500">
+                <p id="timerContainer">You have <span id="timer" class="font-bold text-dark-green">60:00</span> to complete this task.</p>
+            </div>
+
+            <!-- Mode Banners -->
+            <div id="gradingModeBanner" class="hidden mb-4 bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-3 rounded-md flex flex-col sm:flex-row items-start sm:items-center shadow-sm">
+                 <i class="fa-solid fa-pen-to-square text-yellow-600 mr-3 text-lg mt-1 sm:mt-0"></i>
+                 <div class="flex-1">
+                     <p class="font-semibold text-sm">Chế độ Chấm Bài (Dành cho Giáo viên)</p>
+                     <p class="text-xs">Bôi đen chữ và dùng các nút công cụ để highlight lỗi sai. Có thể gõ thêm nhận xét trực tiếp vào bài.</p>
+                 </div>
+            </div>
+
+            <div id="feedbackModeBanner" class="hidden mb-4 bg-blue-50 border border-blue-200 text-blue-800 px-4 py-3 rounded-md flex items-center shadow-sm">
+                 <i class="fa-solid fa-envelope-open-text text-blue-600 mr-3 text-lg"></i>
+                 <div>
+                     <p class="font-semibold text-sm">Chế độ Xem Phản hồi (Dành cho Học sinh)</p>
+                     <p class="text-xs">Đây là bài viết đã được giáo viên chấm và nhận xét.</p>
+                 </div>
+            </div>
+
+            <!-- Student Info Form -->
+            <div class="mb-4">
+                <label for="studentName" class="block text-sm font-medium text-dark-green mb-1">Họ và Tên học sinh <span class="text-red-500">*</span></label>
+                <input type="text" id="studentName" placeholder="Nhập tên của bạn..." class="w-full border border-gray-300 rounded-md p-3 focus:outline-none focus:ring-2 focus:ring-light-green focus:border-transparent transition">
+            </div>
+
+            <!-- WRITING AREA (STUDENT MODE) -->
+            <textarea id="essayContent" class="flex-1 w-full border border-gray-300 rounded-md p-4 resize-none focus:outline-none focus:ring-2 focus:ring-light-green focus:border-transparent transition custom-scrollbar min-h-[300px]" placeholder="Bắt đầu viết bài của bạn tại đây..."></textarea>
+
+            <!-- EDITING AREA (TEACHER / FEEDBACK MODE) -->
+            <div id="teacherEditorSection" class="hidden flex-1 flex flex-col">
+                <!-- Teacher Toolbar -->
+                <div id="teacherToolbar" class="flex gap-2 mb-2 bg-gray-50 p-2 border border-gray-300 rounded-t-md border-b-0">
+                    <button onclick="formatText('foreColor', '#ef4444')" class="px-3 py-1 bg-white border border-gray-200 rounded text-sm hover:bg-gray-100 flex items-center gap-1 font-medium text-red-500" title="Chữ đỏ (Chỉ lỗi sai)">
+                        <i class="fa-solid fa-a"></i> Đỏ
+                    </button>
+                    <button onclick="formatText('hiliteColor', '#fef08a')" class="px-3 py-1 bg-white border border-gray-200 rounded text-sm hover:bg-gray-100 flex items-center gap-1 font-medium text-yellow-600" title="Highlight vàng (Nhấn mạnh)">
+                        <i class="fa-solid fa-highlighter"></i> Highlight
+                    </button>
+                    <button onclick="formatText('bold', null)" class="px-3 py-1 bg-white border border-gray-200 rounded text-sm hover:bg-gray-100 font-bold" title="In đậm">
+                        B
+                    </button>
+                    <button onclick="formatText('removeFormat', null)" class="px-3 py-1 bg-white border border-gray-200 rounded text-sm hover:bg-gray-100 text-gray-500 ml-auto" title="Xóa định dạng">
+                        <i class="fa-solid fa-eraser"></i> Xóa
+                    </button>
+                </div>
+                <!-- Rich Text Div -->
+                <div id="teacherContent" class="flex-1 w-full border border-gray-300 rounded-b-md p-4 bg-white focus:outline-none focus:ring-2 focus:ring-light-green focus:border-transparent overflow-y-auto custom-scrollbar min-h-[250px] leading-relaxed"></div>
+                
+                <!-- Teacher General Feedback -->
+                <div class="mt-4">
+                    <label class="block text-sm font-medium text-dark-green mb-1"><i class="fa-solid fa-comment-dots mr-1"></i> Nhận xét chung của Giáo viên</label>
+                    <textarea id="teacherFeedback" class="w-full border border-gray-300 rounded-md p-3 resize-y focus:outline-none focus:ring-2 focus:ring-light-green focus:border-transparent transition min-h-[100px]" placeholder="Nhập nhận xét tổng quan về bài viết..."></textarea>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-6 flex justify-end gap-3" id="actionButtonsContainer">
+                <button id="submitBtn" onclick="submitEssay('grade')" class="bg-dark-green hover:bg-green-800 text-white px-8 py-3 rounded-md font-medium transition shadow-md flex items-center">
+                    <i class="fa-solid fa-paper-plane mr-2"></i> Nộp Bài (Học Sinh)
+                </button>
+                <button id="sendFeedbackBtn" onclick="submitEssay('feedback')" class="hidden bg-yellow-600 hover:bg-yellow-700 text-white px-8 py-3 rounded-md font-medium transition shadow-md flex items-center">
+                    <i class="fa-solid fa-share-from-square mr-2"></i> Tạo Link Feedback (Giáo Viên)
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // --- 1. DICTIONARY STATE & LOGIC ---
+        let searchCount = 0;
+        const MAX_SEARCH = 5;
+        let searchHistoryList = [];
+
+        // Bộ nhớ tạm (Cache) và từ điển cục bộ giúp tăng tốc độ tra cứu (Phản hồi 0ms)
+        const dictionaryCache = {
+            'vn-en_xã hội': 'society',
+            'vn-en_lợi ích': 'benefit / advantage',
+            'vn-en_bất lợi': 'disadvantage / drawback',
+            'vn-en_công việc': 'work / job / employment',
+            'vn-en_nơi làm việc': 'workplace',
+            'vn-en_nhân viên': 'employee / staff',
+            'vn-en_người lao động': 'worker / employee',
+            'vn-en_phát triển': 'development',
+            'vn-en_tích cực': 'positive',
+            'vn-en_tiêu cực': 'negative',
+            'vn-en_thời gian': 'time / hours',
+            'en-vn_society': 'xã hội',
+            'en-vn_benefit': 'lợi ích',
+            'en-vn_benefits': 'những lợi ích',
+            'en-vn_disadvantage': 'sự bất lợi',
+            'en-vn_disadvantages': 'những bất lợi',
+            'en-vn_workplace': 'nơi làm việc',
+            'en-vn_employee': 'nhân viên',
+            'en-vn_employees': 'nhân viên',
+            'en-vn_development': 'sự phát triển',
+            'en-vn_positive': 'tích cực',
+            'en-vn_negative': 'tiêu cực',
+            'en-vn_long hours': 'nhiều giờ đồng hồ',
+            'en-vn_extra time': 'thời gian làm thêm'
+        };
+
+        async function fetchTranslation(text, direction) {
+            const sourceLang = direction === 'vn-en' ? 'vi' : 'en';
+            const targetLang = direction === 'vn-en' ? 'en' : 'vi';
+            
+            // Sử dụng API trực tiếp từ Google Translate để đạt tốc độ nhanh nhất
+            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sourceLang}&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
+
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error("HTTP Error");
+                
+                const data = await response.json();
+                let translatedText = '';
+                
+                if (data && data[0]) {
+                    for (let i = 0; i < data[0].length; i++) {
+                        if (data[0][i][0]) translatedText += data[0][i][0];
+                    }
+                    return translatedText.trim();
+                }
+                return "Không thể dịch.";
+            } catch (error) {
+                console.error("Lỗi Google Translate:", error);
+                throw error;
+            }
+        }
+
+        async function searchWord() {
+            if (searchCount >= MAX_SEARCH) {
+                showDictResult("Bạn đã hết lượt tra cứu (5/5).", true);
+                return;
+            }
+
+            const inputElement = document.getElementById('dictInput');
+            const searchBtn = document.getElementById('searchBtn');
+            const word = inputElement.value.trim();
+            const direction = document.getElementById('dictDirection').value;
+
+            if (!word) {
+                showDictResult("Vui lòng nhập từ hoặc cụm từ cần tra.", true);
+                return;
+            }
+
+            const wordCount = word.trim().split(/\s+/).length;
+            if (wordCount > 5) {
+                showDictResult("Bạn chỉ được tra tối đa 5 từ trong một lần.", true);
+                return;
+            }
+
+            searchBtn.disabled = true;
+            searchBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tra...';
+            showDictResult("Đang dịch...", false);
+
+            try {
+                let translatedText = "";
+                const cacheKey = `${direction}_${word.toLowerCase()}`;
+                
+                // Kiểm tra xem từ này đã có trong Cache chưa (Tốc độ cực nhanh)
+                if (dictionaryCache[cacheKey]) {
+                    translatedText = dictionaryCache[cacheKey];
+                } else {
+                    // Nếu chưa có, gọi API Google Dịch siêu tốc
+                    translatedText = await fetchTranslation(word, direction);
+                    dictionaryCache[cacheKey] = translatedText;
+                }
+                
+                let resultHtml = `
+                    <div class="text-gray-600 text-xs mb-1">${direction === 'vn-en' ? 'Anh' : 'Việt'}</div>
+                    <div class="font-bold text-dark-green text-lg">${translatedText}</div>
+                `;
+                let recordForHistory = `${direction === 'vn-en' ? 'VN-EN' : 'EN-VN'}: <b>${word}</b> ➔ ${translatedText}`;
+
+                searchCount++;
+                document.getElementById('searchCountBadge').innerText = MAX_SEARCH - searchCount;
+                if (searchCount >= MAX_SEARCH) {
+                    inputElement.disabled = true;
+                }
+                searchBtn.disabled = false;
+                searchBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> Tra';
+
+                showDictResult(resultHtml);
+                addToHistory(recordForHistory);
+                inputElement.value = ""; 
+
+            } catch (err) {
+                showDictResult("Có lỗi xảy ra khi kết nối. Vui lòng thử lại.", true);
+                searchBtn.disabled = false;
+                searchBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> Tra';
+            }
+        }
+
+        function showDictResult(htmlContent, isError = false) {
+            const resultDiv = document.getElementById('dictResult');
+            resultDiv.style.display = 'block';
+            if (isError) {
+                resultDiv.innerHTML = `<span class="text-red-600 font-medium">${htmlContent}</span>`;
+                resultDiv.className = "min-h-[50px] p-3 bg-red-50 rounded border border-red-300 text-sm mt-3";
+            } else {
+                resultDiv.innerHTML = htmlContent;
+                resultDiv.className = "min-h-[50px] p-3 bg-[#e8f5e9] rounded border border-light-green text-sm mt-3";
+            }
+        }
+
+        function addToHistory(recordText) {
+            searchHistoryList.push(recordText);
+            const ul = document.getElementById('searchHistory');
+            const li = document.createElement('li');
+            li.innerHTML = `<i class="fa-solid fa-check text-light-green mr-1"></i> ${recordText}`;
+            ul.prepend(li);
+        }
+
+        // --- 2. TEACHER FORMATTING LOGIC ---
+        function formatText(command, value) {
+            // Apply formatting to contenteditable div
+            document.execCommand(command, false, value);
+            document.getElementById('teacherContent').focus();
+        }
+
+        // --- 3. DATA ENCODING & URL GENERATION (NEW URL-SAFE ALGORITHM) ---
+        function encodePayload(payloadObj) {
+            const jsonStr = JSON.stringify(payloadObj);
+            // Xử lý Unicode an toàn
+            const utf8Str = encodeURIComponent(jsonStr).replace(/%([0-9A-F]{2})/g, function(match, p1) {
+                return String.fromCharCode('0x' + p1);
+            });
+            // Chuyển sang Base64
+            const b64 = btoa(utf8Str);
+            // Thay thế ký tự để URL-Safe 100% (Tránh trình duyệt biến dấu + thành khoảng trắng)
+            return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodePayload(encodedStr) {
+            // Khôi phục lại Base64 gốc
+            let b64 = encodedStr.replace(/-/g, '+').replace(/_/g, '/');
+            while (b64.length % 4 !== 0) {
+                b64 += '=';
+            }
+            // Giải mã Base64
+            const utf8Str = atob(b64);
+            // Khôi phục Unicode
+            const jsonStr = decodeURIComponent(utf8Str.split('').map(function(c) {
+                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+            }).join(''));
+            return JSON.parse(jsonStr);
+        }
+
+        function submitEssay(mode) {
+            const name = document.getElementById('studentName').value.trim();
+            let essayData = "";
+            let feedbackData = "";
+
+            if (!name) {
+                showMessageBox("Vui lòng nhập Họ và Tên!", true);
+                return;
+            }
+
+            if (mode === 'grade') {
+                // Student submitting for the first time
+                essayData = document.getElementById('essayContent').value.trim();
+                if (!essayData) {
+                    showMessageBox("Bạn chưa viết bài!", true);
+                    return;
+                }
+            } else if (mode === 'feedback') {
+                // Teacher submitting feedback
+                essayData = document.getElementById('teacherContent').innerHTML;
+                feedbackData = document.getElementById('teacherFeedback').value.trim();
+                if (!essayData) {
+                    showMessageBox("Nội dung bài viết trống!", true);
+                    return;
+                }
+            }
+
+            // Pack data
+            const payload = {
+                n: name,
+                e: essayData,
+                h: searchHistoryList,
+                m: mode,
+                f: feedbackData
+            };
+
+            try {
+                // Mã hóa dữ liệu bằng thuật toán an toàn mới
+                const encoded = encodePayload(payload);
+                
+                // Lấy đường dẫn gốc
+                const baseUrl = window.location.href.split('?')[0].split('#')[0];
+                const shareUrl = `${baseUrl}?data=${encoded}`;
+                
+                window.currentShareUrl = shareUrl;
+
+                // Update UI based on who is submitting
+                const banner = document.getElementById('shareBanner');
+                const bannerText = document.getElementById('bannerText');
+                
+                if (mode === 'grade') {
+                    document.getElementById('submitBtn').disabled = true;
+                    document.getElementById('submitBtn').innerHTML = '<i class="fa-solid fa-check mr-2"></i> Đã Nộp';
+                    document.getElementById('submitBtn').className = "bg-gray-400 text-white px-8 py-3 rounded-md font-medium shadow flex items-center cursor-not-allowed";
+                    document.getElementById('studentName').readOnly = true;
+                    document.getElementById('essayContent').readOnly = true;
+                    bannerText.innerText = "Nộp bài thành công! Copy link bên dưới gửi cho giáo viên.";
+                    banner.classList.replace('bg-dark-green', 'bg-light-green');
+                } else if (mode === 'feedback') {
+                    document.getElementById('sendFeedbackBtn').disabled = true;
+                    document.getElementById('sendFeedbackBtn').innerHTML = '<i class="fa-solid fa-check mr-2"></i> Đã Tạo Link';
+                    document.getElementById('sendFeedbackBtn').className = "bg-gray-400 text-white px-8 py-3 rounded-md font-medium shadow flex items-center cursor-not-allowed";
+                    bannerText.innerText = "Tạo Link Feedback thành công! Copy link bên dưới gửi lại cho học sinh.";
+                    banner.classList.replace('bg-light-green', 'bg-yellow-600');
+                    banner.classList.add('bg-yellow-600'); // Ensure it's yellow
+                }
+
+                banner.classList.remove('hidden');
+                banner.classList.add('banner-enter');
+                window.scrollTo(0,0); // Scroll to top to see the banner
+
+            } catch (err) {
+                console.error("Lỗi mã hóa URL:", err);
+                showMessageBox("Bài viết quá dài hoặc có lỗi xảy ra khi tạo link.", true);
+            }
+        }
+
+        // --- 4. ULTIMATE COPY LINK FUNCTION ---
+        function copyShareLink() {
+            if (!window.currentShareUrl) return;
+            
+            // Try Modern Clipboard API
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(window.currentShareUrl).then(() => {
+                    showMessageBox("Đã copy link thành công!");
+                }).catch(err => {
+                    executeFallbackCopy(window.currentShareUrl);
+                });
+            } else {
+                executeFallbackCopy(window.currentShareUrl);
+            }
+        }
+
+        function executeFallbackCopy(text) {
+            // Create hidden textarea
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";  // Prevent scrolling
+            textArea.style.top = "0";
+            textArea.style.left = "0";
+            textArea.style.opacity = "0";
+            document.body.appendChild(textArea);
+            
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showMessageBox("Đã copy link thành công!");
+                } else {
+                    throw new Error("Trình duyệt từ chối lệnh copy");
+                }
+            } catch (err) {
+                // ULTIMATE FALLBACK: Prompt manual copy
+                window.prompt("Trình duyệt của bạn chặn tự động Copy. Vui lòng Bôi đen và Copy (Ctrl+C) link bên dưới:", text);
+            } finally {
+                document.body.removeChild(textArea);
+            }
+        }
+
+        function showMessageBox(msg, isError = false) {
+            const box = document.createElement('div');
+            box.style.position = 'fixed';
+            box.style.bottom = '20px';
+            box.style.right = '20px';
+            box.style.backgroundColor = isError ? '#ef4444' : '#1b5e20';
+            box.style.color = 'white';
+            box.style.padding = '12px 24px';
+            box.style.borderRadius = '8px';
+            box.style.boxShadow = '0 4px 6px rgba(0,0,0,0.1)';
+            box.style.zIndex = '1000';
+            box.style.transition = 'opacity 0.3s';
+            box.innerHTML = `<i class="fa-solid ${isError ? 'fa-circle-xmark' : 'fa-circle-info'} mr-2"></i> ${msg}`;
+            document.body.appendChild(box);
+            
+            setTimeout(() => {
+                box.style.opacity = '0';
+                setTimeout(() => document.body.removeChild(box), 300);
+            }, 3000);
+        }
+
+        // --- 5. INIT & LOAD URL DATA ---
+        window.onload = function() {
+            let timerInterval;
+            
+            const startTimer = () => {
+                let timeLeft = 60 * 60; // 60 minutes
+                const timerEl = document.getElementById('timer');
+                timerInterval = setInterval(() => {
+                    if(timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        timerEl.innerText = "00:00";
+                        submitEssay('grade'); 
+                        return;
+                    }
+                    timeLeft--;
+                    let m = Math.floor(timeLeft / 60);
+                    let s = timeLeft % 60;
+                    timerEl.innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+                }, 1000);
+            };
+
+            // Check URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const dataParam = urlParams.get('data');
+            
+            if (dataParam) {
+                try {
+                    // Giải mã Data bằng thuật toán an toàn
+                    const payload = decodePayload(dataParam);
+                    
+                    // Fill Student Name (Always readonly if loading from URL)
+                    const nameInput = document.getElementById('studentName');
+                    nameInput.value = payload.n;
+                    nameInput.readOnly = true;
+                    nameInput.classList.add('bg-gray-100', 'text-gray-500');
+                    
+                    // Fill Dictionary History
+                    if (payload.h && payload.h.length > 0) {
+                        const ul = document.getElementById('searchHistory');
+                        payload.h.forEach(item => {
+                            const li = document.createElement('li');
+                            li.innerHTML = `<i class="fa-solid fa-clock-rotate-left text-gray-400 mr-1"></i> ${item}`;
+                            ul.prepend(li);
+                        });
+                        searchHistoryList = payload.h;
+                    }
+
+                    // Disable dictionary for view modes
+                    document.getElementById('searchBtn').disabled = true;
+                    document.getElementById('dictInput').disabled = true;
+                    document.getElementById('dictDirection').disabled = true;
+                    
+                    // Hide timer
+                    document.getElementById('timerContainer').innerHTML = `<span class="text-gray-400 italic">Thời gian làm bài đã kết thúc.</span>`;
+
+                    // --- STATE: GRADING MODE (Giáo viên xem bài học sinh nộp) ---
+                    if (payload.m === 'grade') {
+                        document.getElementById('gradingModeBanner').classList.remove('hidden');
+                        
+                        // Switch UI from Textarea to ContentEditable
+                        document.getElementById('essayContent').style.display = 'none';
+                        const teacherEditorSec = document.getElementById('teacherEditorSection');
+                        teacherEditorSec.classList.remove('hidden');
+                        
+                        // Convert plain text newlines to HTML <br> for editing
+                        const htmlContent = payload.e.replace(/\n/g, '<br>');
+                        const teacherContentDiv = document.getElementById('teacherContent');
+                        teacherContentDiv.innerHTML = htmlContent;
+                        teacherContentDiv.setAttribute('contenteditable', 'true');
+                        
+                        // Switch Buttons
+                        document.getElementById('submitBtn').style.display = 'none';
+                        document.getElementById('sendFeedbackBtn').classList.remove('hidden');
+                    }
+                    
+                    // --- STATE: FEEDBACK MODE (Học sinh xem bài giáo viên trả về) ---
+                    else if (payload.m === 'feedback') {
+                        document.getElementById('feedbackModeBanner').classList.remove('hidden');
+                        
+                        // Switch UI
+                        document.getElementById('essayContent').style.display = 'none';
+                        const teacherEditorSec = document.getElementById('teacherEditorSection');
+                        teacherEditorSec.classList.remove('hidden');
+                        
+                        // Populate rich text (already contains HTML formatting)
+                        const teacherContentDiv = document.getElementById('teacherContent');
+                        teacherContentDiv.innerHTML = payload.e;
+                        teacherContentDiv.setAttribute('contenteditable', 'false'); // Readonly
+                        teacherContentDiv.classList.add('bg-gray-50');
+                        
+                        // Hide Toolbar
+                        document.getElementById('teacherToolbar').style.display = 'none';
+                        // Fix border radius since toolbar is gone
+                        teacherContentDiv.classList.add('rounded-t-md', 'border-t');
+                        teacherContentDiv.classList.remove('border-t-0');
+
+                        // Populate General Feedback
+                        const feedbackArea = document.getElementById('teacherFeedback');
+                        feedbackArea.value = payload.f || "Không có nhận xét chung.";
+                        feedbackArea.readOnly = true;
+                        feedbackArea.classList.add('bg-gray-50', 'text-gray-600');
+
+                        // Hide all action buttons
+                        document.getElementById('actionButtonsContainer').style.display = 'none';
+                    }
+
+                } catch(e) {
+                    console.error("Dữ liệu URL không hợp lệ", e);
+                    showMessageBox("Link dữ liệu bị lỗi hoặc không đúng định dạng.", true);
+                }
+            } else {
+                // --- STATE: NORMAL STUDENT MODE ---
+                startTimer();
+            }
+        };
+    </script>
+</body>
+</html>
